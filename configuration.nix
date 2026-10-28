@@ -1,5 +1,23 @@
 { config, pkgs, ... }:
 
+let
+  # ---------- XWayland 缩放包装器 ----------
+  # 本机缩放模型（2026-10 定稿，hyprland.lua 的 xwayland 段有同样的说明）：
+  #  * 合成器对显示器做 scale 1.6 → Wayland 原生程序（GTK/Qt/Electron/Chromium）
+  #    自动正确，绝不能再给它们设 GDK_SCALE/QT_SCALE_FACTOR（会乘成 1.6x1.6=2.56）。
+  #  * XWayland 开了 force_zero_scaling → X 画布 = 2560x1440 @96dpi，1:1 物理像素：
+  #    清晰，但按 1x 逻辑尺寸渲染 → 只有应有大小的 1/1.6。
+  #  * 所以每个 X11 程序都要自己按 1.6 渲染，且这些变量只能按程序设，不能全局。
+  # symlinkJoin 保留原包的 share/applications 与图标，否则 walker / 应用菜单搜不到。
+  # 注意 programs.steam.package 也能吃这个助手（Steam 用 GDK_SCALE，见下方 Steam 段）。
+  mkScaled = name: pkg: bin: wrapperArgs:
+    pkgs.symlinkJoin {
+      inherit name;
+      paths = [ pkg ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = "wrapProgram $out/bin/${bin} ${wrapperArgs}";
+    };
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -21,7 +39,18 @@
     efi.canTouchEfiVariables = true;
   };
 
-  boot.kernelPackages = pkgs.linuxPackages;
+  # tuxedo-drivers 4.20.1 的 Makefile 把 $(MAKEFLAGS) 展开进 recipe；新版 nixpkgs 的
+  # kernelModuleMakeFlags 含 cmd_sign=...$(space)$@（MAKEFLAGS 中转义成 $$(space)），
+  # bash 会当 $$(PID)+( 而报语法错误。让子 make 从环境继承变量即可（保留 kmodigest 签名，
+  # 签名证书是 nixpkgs 组装 linux-modules 必需的）。--replace-fail 保证上游改了就报错。
+  # TODO: nixpkgs 修复 cmd_sign/MAKEFLAGS 互操作后删掉这段。
+  boot.kernelPackages = pkgs.linuxPackages.extend (final: prev: {
+    tuxedo-drivers = prev.tuxedo-drivers.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace Makefile --replace-fail ' $(MAKEFLAGS)' ""
+      '';
+    });
+  });
   boot.kernelParams = [ "resume=UUID=32a6a3c5-1ece-42cf-b802-9cb043a56e21" ];
 
   # ---------- 内核参数 ----------
@@ -88,10 +117,11 @@
   users.users."qings" = {
     isNormalUser = true;
     description = "qingshanblue";
-    extraGroups = [ "networkmanager" "wheel" "seat" "tty" "input" "podman" "wireshark"];
+    extraGroups = [ "networkmanager" "wheel" "seat" "tty" "input" "podman" "wireshark" "dialout"];
     shell = pkgs.zsh;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICqmCl4hD4e1vYIa7yCE30jpCSutMYJgEF6fiw8s26l6 "
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKBTik+UnY/ZAwXUBrQe903WrXWirnP3E52j7J1z2sxD "
     ];
   };
 
@@ -129,17 +159,24 @@
     
     # Development
     git github-desktop yq android-tools nodejs typescript bun typescript-language-server
-    gcc-arm-embedded clang lldb clang-tools cmake gnumake bintools
+    clang clang-tools lldb cmake ninja gnumake bintools
     python3 pixi uv
     rustc cargo rust-analyzer clippy rustfmt
     go gopls delve golangci-lint
     bubblewrap socat ripgrep
+    termius
     
     # System & Desktop
     dig mtr glib wget xdg-user-dirs busybox neovim kitty nemo
-    elephant walker libnotify wayle quickshell brightnessctl ddcutil
-    # [已删除 waybar 相关] 恢复方法见 ~/.config/waybar/config.jsonc 顶部注释
-    # waybar swaynotificationcenter
+    # wl-copy/wl-paste: pi 在终端里选中即复制走的是 shell-out 到 wl-copy（kitty 自身的
+    # ctrl+shift+c 依赖 kitty 侧选区，pi 开启鼠标跟踪(1000/1002/1006)后选区归 pi 管，
+    # kitty 的快捷键自然失效）。没装 wl-clipboard 时 pi 会报
+    # "Clipboard unavailable: install wl-clipboard"。walker/elephant 的剪贴板与此无关。
+    wl-clipboard
+    # wayle / quickshell 已移除(quickshell 由 programs.dms-shell 模块自带,勿手装)
+    elephant walker libnotify brightnessctl ddcutil
+    dotnet-runtime
+    # waybar / swaynotificationcenter 已于 2026-10 移除(配置已备份至 ~/Downloads/legacy-shells-backup-20261027.tar.gz)
     kdePackages.ark hyprpolkitagent hyprpaper hyprshot hyprpicker hyprlock
     hypridle hyprshutdown hyprsunset hyprsysteminfo hyprland-qt-support
     fastfetch qt6Packages.fcitx5-configtool mission-center
@@ -162,25 +199,16 @@
     #gui-for-singbox #YesPlayMusic
     scrcpy go-musicfox 
     qq telegram-desktop
-    # wechat 以 XWayland 运行，而 hyprland 设了 xwayland.force_zero_scaling = true，
-    # 合成器不会替它缩放 → 只能自己套一层补 DPI。
-    # 为什么不放全局（~/.config/environment.d/00-env.conf 与 hyprland.lua 均已清掉）：
-    # QT_SCALE_FACTOR 在 Wayland 原生 Qt 程序上会乘在合成器 scale 之上（1.6 x 1.6），
-    # OpenSCAD / FreeCAD 会被放大 1.6 倍。
-    # 必须用 symlinkJoin 包住原包：只写 writeShellScriptBin 会丢掉原包的
-    # share/applications/wechat.desktop 和图标，walker / 应用菜单里就搜不到微信。
-    (symlinkJoin {
-      name = "wechat-scaled";
-      paths = [ wechat ];
-      nativeBuildInputs = [ makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/wechat --set QT_SCALE_FACTOR 1.6 --set GDK_SCALE 2
-      '';
-    })
+    # WeChat 4.x 实测是 Wayland 原生（Qt6 wayland QPA，hyprctl clients 里 xwayland=false）：
+    # 合成器的 1.6 它自己就吃到了（截图实测 UI 按 1.6 设备像素渲染，清晰且尺寸正确）。
+    # 千万别给它补 QT_SCALE_FACTOR：Wayland 下只会把窗口逻辑尺寸乘 1.6、内容仍在左上角
+    # 按原尺寸画（实测 factor=1.0/2.0 的绿色按钮包围盒完全一样 268x345px），
+    # 结果是窗口空出一大块。若将来某个版本改回 X11 通道，再用 mkScaled 补 1.6。
+    wechat
     wpsoffice-cn libreoffice podman-desktop gparted
     obsidian /* zotero */ kdePackages.okular
     ## 修复 HTTPS 下载报 "unable to get local issuer certificate (20)"：
-    # rayburst 捆绑的预编译引擎 aria2-next（上游 Ubuntu CI 编译）把 CA 证书库
+    # rayburst 捆绑的预编译引擎 aria2-next（上游 Ubuntu CI 编译）把 CA 证书库，
     # 路径硬编码为 FHS 路径，NixOS 上不存在，导致 TLS 验证失败。
     # 应用侧无解：Rayburst 每次启动重写 engine/aria2.conf，且其 aria2 选项
     # 白名单（src/shared/aria2Options.json）不含 ca-certificate。
@@ -195,6 +223,7 @@
     }))
 
     # Engineering
+    openocd stm32flash gcc-arm-embedded
     # KiCad 10 的“选择工程模板”对话框用 wxWebView(WebKitGTK) 渲染模板预览。
     # WebKit 的 DMA-BUF 渲染器会为该 toplevel 的 wl_surface 启用 linux-drm-syncobj
     # 显式同步，而 GTK3 随后用共享内存 wl_buffer 提交同一 surface 却没带 acquire
@@ -211,12 +240,20 @@
         done
       '';
     }))
-    stm32cubemx
+    # STM32CubeMX 是 Swing/AWT（XWayland）。Java2D 的 sun.java2d.uiScale 只支持整数，
+    # 实测 1.6/1.5 都被截断成 1。只能在 1（太小）和 2（比 1.6 大 25%，但清晰）之间选 2；
+    # 只作用于 CubeMX（以前是全局 _JAVA_OPTIONS，会顺带影响所有 JVM）。
+    (mkScaled "stm32cubemx-scaled" stm32cubemx "stm32cubemx"
+      ''--set _JAVA_OPTIONS "-Dsun.java2d.uiScale=2"'')
     ngspice simulide #bambu-studio
-    freecad openscad # sindricAD
+    freecad # build123d
     
     # Games
-    protonup-rs bottles olympus hmcl osu-lazer prismlauncher
+    protonup-rs bottles olympus osu-lazer prismlauncher
+    # HMC L 是 JavaFX（XWayland）。JavaFX 支持分数缩放：HMCL 会把 HMCL_UI_SCALE
+    # 转成 glass.gtk.uiScale。实测 1.6 真的生效（日志 Screen 1: 2560x1440 @1.6x，
+    # 逻辑 1600x900），字与控件都清晰。也接受 160% / 154dpi 写法。
+    (mkScaled "hmcl-scaled" hmcl "hmcl" "--set HMCL_UI_SCALE 1.6")
     
     # Agents
     cc-switch codex claude-code pi-coding-agent
@@ -305,8 +342,20 @@
   };
 
   # ---------- Steam ----------
+  # XWayland 在 force_zero_scaling 下自报 96dpi，Steam 就按 1x 渲染 → 界面偏小。
+  # 实测（A/B：同一会话分别用 env GDK_SCALE=2 steam 启动，并确认该变量确实进了
+  # steamwebhelper 进程）GDK_SCALE 能让整个客户端——包括内嵌 CEF 的 Web UI——放大。
+  # 走的是 Chromium/CEF 的 GTK 集成（所以 Valve 自己的 .so 里 grep 不到这个字符串）。
+  # 老的 `-forcedesktopscaling 1.6` 在 2025 之后的客户端里已失效（传了也认，
+  # 但 steamwebhelper 不会拿到 --force-device-scale-factor），不再使用。
+  # GTK 的 GDK_SCALE 只支持整数，没有 1.6：2x 比目标大 25%，但清晰、实现最简单。
+  # 若想更接近 1.6，可再试 `--set GDK_DPI_SCALE 0.8`（CEF 部分不一定吃，需实测）。
   programs.steam = {
     enable = true;
+    # 用 pkgs.steam 官方的 extraEnv 入口（会被写进 FHS 内的 profile，即环境变量），
+    # 而不是 mkScaled：programs.steam 模块自己会对 package 调 .override{} 来补图形库，
+    # symlinkJoin 出来的包没有 .override，会直接报 "attribute 'override' missing"。
+    package = pkgs.steam.override { extraEnv = { GDK_SCALE = "2"; }; };
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
   };
@@ -324,6 +373,14 @@
     autoLogin = {
       enable = true;
       user = "qings";
+    };
+  };
+
+  programs.dux-shell = {
+    enable = true;
+    systemd = {
+      enable = true;             # Systemd service for auto-start
+      restartIfChanged = true;   # Auto-restart dms.service when dms-shell changes
     };
   };
 
@@ -418,12 +475,16 @@
   # ==============================================================
   # 移除了所有 NVD_BACKEND、GBM_BACKEND 和 WLR_DRM_NO_ATOMIC 等覆盖。
   # 仅保留让 Electron 应用在 Wayland 下正常运行的基础变量。
+  #
+  # 缩放变量一律不设全局（GDK_SCALE / QT_SCALE_FACTOR / _JAVA_OPTIONS / Xft.dpi）：
+  # 它们会进入 systemd user manager 的环境被所有程序继承；Wayland 原生程序会把它
+  # 再乘在合成器 scale 1.6 之上（1.6x1.6=2.56 → FreeCAD/OpenSCAD 巨大）。
+  # X11 程序在 environment.systemPackages 里用 mkScaled 逐个补（见各自的注释）。
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
   };
   environment.variables = {
-    _JAVA_OPTIONS = "-Dsun.java2d.uiScale=2"; # int only
     EDITOR = "nvim";
   };
   # ==============================================================
