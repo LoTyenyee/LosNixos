@@ -117,12 +117,16 @@ in
   users.users."qings" = {
     isNormalUser = true;
     description = "qingshanblue";
-    extraGroups = [ "networkmanager" "wheel" "seat" "tty" "input" "podman" "wireshark" "dialout"];
+    extraGroups = [ "networkmanager" "wheel" "seat" "tty" "input" "podman" "wireshark" "dialout" "plugdev"];
     shell = pkgs.zsh;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICqmCl4hD4e1vYIa7yCE30jpCSutMYJgEF6fiw8s26l6 "
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKBTik+UnY/ZAwXUBrQe903WrXWirnP3E52j7J1z2sxD "
     ];
+  };
+  services.udev = {
+    enable = true;
+    packages = [ pkgs.libsigrok ]; # 关键：加载 libsigrok 自带的 udev 规则
   };
 
   # ---------- 垃圾回收与存储优化 ----------
@@ -246,7 +250,8 @@ in
     (mkScaled "stm32cubemx-scaled" stm32cubemx "stm32cubemx"
       ''--set _JAVA_OPTIONS "-Dsun.java2d.uiScale=2"'')
     ngspice simulide #bambu-studio
-    freecad # build123d
+    freecad openscad # build123d 
+    pulseview sigrok-cli sigrok-firmware-fx2lafw 
     
     # Games
     protonup-rs bottles olympus osu-lazer prismlauncher
