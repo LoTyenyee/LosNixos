@@ -29,6 +29,7 @@
     ./network/proxy.nix
     ./network/tailscale.nix
     ./network/remote.nix
+    ./network/frp.nix
 
     # ---------- 虚拟化与容器 ----------
     ./virtualization/podman.nix
