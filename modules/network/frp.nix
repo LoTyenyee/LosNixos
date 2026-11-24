@@ -1,6 +1,7 @@
 # 反向代理：frpc 客户端，把本机服务经公网服务器暴露出去。
-# 需要你改的只有 settings 里的 serverAddr / serverPort / proxies；token 单独放
-# /etc/nixos/secrets/frpc.env（含明文凭据，不入 git、不进 /nix/store）。
+# 需要改的：user / serverAddr / serverPort / proxies；token 放 /etc/nixos/secrets/frpc.env
+# 语法提醒：这是 Nix 不是 TOML——每个属性以 ; 结尾，嵌套用 auth = { ... };
+#           proxies 是「属性集列表」[ { ... } ]，不是 [[proxies]]。
 
 { config, pkgs, ... }:
 
@@ -14,36 +15,38 @@
     environmentFiles = [ "/etc/nixos/secrets/frpc.env" ];
 
     settings = {
-      serverAddr = "frp.example.com";  # ← 公网服务器地址
-      serverPort = 7000;               # ← 服务端 bindPort
+      # 服务商分配的隧道用户名（会拼成 {user}.{proxy}）
+      user = "s-000l8s4ff8b25a";
+
+      serverAddr = "frp-cup.com";
+      serverPort = 8088;
 
       auth.method = "token";
       auth.token = "{{ .Envs.FRP_TOKEN }}";  # 由 environmentFiles 注入
 
-      # ---------- 穿透规则：按需增删，示例默认全部注释 ----------
-      # SSH：服务器 6000 → 本机 2222
-      # [[proxies]]
-      # name = "ssh"
-      # type = "tcp"
-      # localIP = "127.0.0.1"
-      # localPort = 2222
-      # remotePort = 6000
+      transport.tls.enable = false;
+      transport.tls.disableCustomTLSFirstByte = false;
 
-      # Web：服务器 8080 → 本机 3000
-      # [[proxies]]
-      # name = "web"
-      # type = "tcp"
-      # localIP = "127.0.0.1"
-      # localPort = 3000
-      # remotePort = 8080
+      # ---------- 穿透规则：按需增删 ----------
+      # localPort 必须是本机真实在监听的端口（ss -ltn 可查），否则隧道通但连不上
+      proxies = [
+        {
+          # id = 29954219
+          name = "qingshanblue";
+          type = "tcp";
+          localIP = "127.0.0.1";
+          localPort = 6185;
+          remotePort = 22934;
+        }
+      ];
     };
   };
 
   # 本机做服务端时换成（另放行端口）：
   #   services.frp.instances.frps = {
   #     enable = true; role = "server";
-  #     settings = { bindPort = 7000; auth.method = "token";
+  #     settings = { bindPort = 8088; auth.method = "token";
   #                  auth.token = "{{ .Envs.FRP_TOKEN }}"; };
   #   };
-  #   networking.firewall.allowedTCPPorts = [ 7000 ];
+  #   networking.firewall.allowedTCPPorts = [ 8088 ];
 }
