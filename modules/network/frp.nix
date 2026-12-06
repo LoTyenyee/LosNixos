@@ -17,12 +17,11 @@
     settings = {
       # 服务商分配的隧道用户名（会拼成 {user}.{proxy}）
       user = "s-000l8s4ff8b25a";
+      auth.method = "token";
+      auth.token = "{{ .Envs.FRP_TOKEN }}";  # 由 environmentFiles 注入
 
       serverAddr = "frp-cup.com";
       serverPort = 8088;
-
-      auth.method = "token";
-      auth.token = "{{ .Envs.FRP_TOKEN }}";  # 由 environmentFiles 注入
 
       transport.tls.enable = false;
       transport.tls.disableCustomTLSFirstByte = false;

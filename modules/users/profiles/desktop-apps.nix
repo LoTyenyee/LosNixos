@@ -55,7 +55,7 @@ in
     kdePackages.ark
     ouch
     peazip
-    _7zz
+    _7zip-zstd-rar
     unrar
     hyprpolkitagent
     hyprpaper
@@ -84,6 +84,12 @@ in
     kubectl
     gparted
     rclone
+    nmap
+    arp-scan
+    remmina
+    tigervnc
+    retry
+    htop
 
     # ---------- 浏览器与视听 ----------
     # 需要原版（不带 flag）对比测试时，把 google-chrome-vaapi 换成 google-chrome 即可
@@ -104,6 +110,7 @@ in
     obsidian
     /* zotero */
     kdePackages.okular
+    feishu
 
     # ---------- Sing-box 客户端包装 ----------
     (gui-for-singbox.overrideAttrs (old: {

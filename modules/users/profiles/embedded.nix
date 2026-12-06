@@ -69,5 +69,6 @@ in
     pulseview
     sigrok-cli
     sigrok-firmware-fx2lafw
+    rpi-imager
   ];
 }

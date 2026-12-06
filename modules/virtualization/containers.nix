@@ -12,11 +12,6 @@
 { config, pkgs, ... }:
 
 {
-  # 数据目录：配置、数据库、插件等都在这里
-  systemd.tmpfiles.rules = [
-    "d /var/lib/astrbot 0755 1000 1000 -"
-  ];
-
   # QQ 官方机器人（botpy）用 aiohttp.ClientSession() 发请求，没传 trust_env，
   # 于是一概忽略容器的 http_proxy/https_proxy 直连；bridge 网络下直连 TCP 出不去
   # （sing-box 的 nft 规则会在 prerouting 把它截走），表现为 TimeoutError。
@@ -42,6 +37,11 @@
         aiohttp.ClientSession.__init__ = _init
   '';
 
+  # 数据目录：配置、数据库、插件等都在这里
+  systemd.tmpfiles.rules = [
+    "d /var/lib/astrbot 0755 1000 1000 -"
+  ];
+
   virtualisation.oci-containers = {
     backend = "podman";
 
@@ -50,6 +50,7 @@
       ports = [
         "6185:6185"
         "6199:6199"
+        "1451:1451"
       ];
       volumes = [
         "/var/lib/astrbot:/AstrBot/data"
@@ -60,10 +61,10 @@
         TZ = "Asia/Taipei";
         PYTHONPATH = "/opt";
       };
-      autoStart = true;
+      autoStart = false;
     };
   };
 
   # LAN 访问：放行 AstrBot WebUI(6185) 与 OneBot v11(6199)
-  networking.firewall.allowedTCPPorts = [ 6185 6199 ];
+  networking.firewall.allowedTCPPorts = [ 6185 6199 1451 ];
 }

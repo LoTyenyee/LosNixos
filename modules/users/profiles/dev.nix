@@ -83,11 +83,11 @@
     vscode.fhs
 
     # AI Agents
+    lmstudio
     # cc-switch
     codex
     claude-code
     antigravity-cli
     pi-coding-agent
-    omp
   ];
 }

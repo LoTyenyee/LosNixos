@@ -4,11 +4,9 @@
   inputs = {
     # NixOS 官方软件源，这里使用镜像
     nixpkgs.url = "tarball+https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
-    # llm-agents
-    llm-agents.url = "github:Qumulo/llm-agents";
   };
 
-  outputs = { self, nixpkgs, llm-agents, ... }@inputs: {
+  outputs = { self, nixpkgs, ... }@inputs: {
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
       modules = [
         # 硬件配置底座
