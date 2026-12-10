@@ -8,13 +8,11 @@ let
 in
 {
   # ---------- Steam 运行时 ----------
+  # 不再设 GDK_SCALE=2：X11/XWayland 侧已由 Xft.dpi=154 统一放大 1.6 倍
+  # （见 ~/.config/hypr/Xresources + core/startup.lua）。GDK_SCALE 会与之相乘
+  # （2 x 1.6 = 3.2），Steam 界面会大到没法用。
   programs.steam = {
     enable = true;
-    package = pkgs.steam.override {
-      extraEnv = {
-        GDK_SCALE = "2";
-      };
-    };
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
   };
