@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "LosFlake": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797085778,
+        "narHash": "sha256-VbtPEriqvCoK1uBWtjy41urA6HmGMMlN+O7Jet2j0Qg=",
+        "owner": "LoTyenyee",
+        "repo": "LosFlake",
+        "rev": "bbd0facfcd678c5f1dbca52494cb49ee15350150",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LoTyenyee",
+        "repo": "LosFlake",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 315532800,
@@ -14,6 +34,7 @@
     },
     "root": {
       "inputs": {
+        "LosFlake": "LosFlake",
         "nixpkgs": "nixpkgs"
       }
     }

@@ -4,10 +4,17 @@
   inputs = {
     # NixOS 官方软件源，这里使用镜像
     nixpkgs.url = "tarball+https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
+
+    # 个人 flake 软件合集（celemod 等）
+    LosFlake.url = "github:LoTyenyee/LosFlake";
+    # 复用系统 nixpkgs，避免二次拉取与 GitHub API 限流
+    LosFlake.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = { self, nixpkgs, ... }@inputs: {
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
+      # 把全部 flake inputs 传给模块，供各模块按需引用外部包
+      specialArgs = { inherit inputs; };
       modules = [
         # 硬件配置底座
         ./hardware-configuration.nix

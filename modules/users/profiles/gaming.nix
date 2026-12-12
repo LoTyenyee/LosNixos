@@ -1,10 +1,13 @@
 # 游戏运行环境、模拟器与娱乐配置。
 
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 
 let
   wrappers = import ../../../lib/wrappers.nix { inherit pkgs; };
   inherit (wrappers) mkScaled;
+
+  # 个人仓库 LosFlake 里打包的软件（见 /home/qings/Projects/LosFlake）
+  inherit (inputs.LosFlake.packages.${pkgs.stdenv.hostPlatform.system}) celemod;
 in
 {
   # ---------- Steam 运行时 ----------
@@ -19,6 +22,7 @@ in
 
   # ---------- 游戏客户端与辅助工具 ----------
   environment.systemPackages = with pkgs; [
+    celemod # LosFlake: Celeste Mod 管理器（模块上方 let 中取自 inputs.LosFlake）
     steam-run
     protonup-rs
     bottles
