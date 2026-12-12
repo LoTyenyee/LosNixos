@@ -45,6 +45,10 @@
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
     NVD_BACKEND = "direct";          # 新驱动（525+）必须用 direct 后端
     MOZ_DISABLE_RDD_SANDBOX = "1";   # 只有用 Firefox 才需要
+
+    # ---------- 无障碍（AT-SPI2）----------
+    QT_LINUX_ACCESSIBILITY_ALWAYS_ON = "1";  # Qt 应用无条件导出无障碍树
+    GTK_A11Y = "atspi";                      # 锁定 GTK 走 at-spi 桥
   };
   environment.variables = {
     EDITOR = "nvim";

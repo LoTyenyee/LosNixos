@@ -60,6 +60,9 @@ in
     hyprpolkitagent
     hyprpaper
     hyprshot
+    # 截图/输入后端：供 computer-use-linux 等外部工具在 PATH 上调用
+    grim      # Wayland 截图（wlr-screencopy；hyprshot 内部也用它）
+    wtype     # Wayland 文本/键盘注入（zwp_virtual_keyboard）
     hyprpicker
     hyprlock
     hypridle

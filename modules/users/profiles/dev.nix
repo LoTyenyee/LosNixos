@@ -37,6 +37,7 @@
   # ---------- 软件开发工具包 ----------
   environment.systemPackages = with pkgs; [
     # 基础版本控制与多端工具
+    gh
     git
     github-desktop
     yq

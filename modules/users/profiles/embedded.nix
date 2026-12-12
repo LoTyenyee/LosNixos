@@ -70,5 +70,8 @@ in
     sigrok-cli
     sigrok-firmware-fx2lafw
     rpi-imager
+    
+    # 仿真
+    mujoco
   ];
 }
