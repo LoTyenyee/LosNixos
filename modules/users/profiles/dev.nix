@@ -1,7 +1,11 @@
 # 开发环境软件包与工具链（语言运行时、构建工具、调试器、兼容运行层、AI Agent）。
 
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 
+let
+  # magpie（AI 订阅统一网关）：取官方 flake 的桌面版，含 CLI/TUI/网关
+  inherit (inputs.magpie.packages.${pkgs.stdenv.hostPlatform.system}) magpie;
+in
 {
   # ---------- Nix-ld (运行预编译动态链接 ELF 二进制) ----------
   programs.nix-ld = {
@@ -90,5 +94,6 @@
     claude-code
     antigravity-cli
     pi-coding-agent
+    magpie # 官方 flake (yetone/magpie-releases): 统一各 AI 订阅给各 Agent
   ];
 }

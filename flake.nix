@@ -9,6 +9,10 @@
     LosFlake.url = "github:LoTyenyee/LosFlake";
     # 复用系统 nixpkgs，避免二次拉取与 GitHub API 限流
     LosFlake.inputs.nixpkgs.follows = "nixpkgs";
+
+    # magpie 官方版本源（官方 flake 直接包装签名 release 二进制，随 release 更新）
+    magpie.url = "github:yetone/magpie-releases";
+    magpie.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = { self, nixpkgs, ... }@inputs: {
