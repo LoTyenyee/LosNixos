@@ -5,6 +5,9 @@
 let
   # magpie（AI 订阅统一网关）：取官方 flake 的桌面版，含 CLI/TUI/网关
   inherit (inputs.magpie.packages.${pkgs.stdenv.hostPlatform.system}) magpie;
+
+  # alma（AI 助手桌面应用）：个人仓库 LosFlake 里打包的软件（官方 .deb 重打包，仅 x86_64-linux）
+  inherit (inputs.LosFlake.packages.${pkgs.stdenv.hostPlatform.system}) alma;
 in
 {
   # ---------- Nix-ld (运行预编译动态链接 ELF 二进制) ----------
@@ -95,5 +98,6 @@ in
     antigravity-cli
     pi-coding-agent
     magpie # 官方 flake (yetone/magpie-releases): 统一各 AI 订阅给各 Agent
+    alma # LosFlake: AI 助手桌面应用（经模块 let 取自 inputs.LosFlake）
   ];
 }

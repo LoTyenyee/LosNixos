@@ -5,8 +5,9 @@
     # NixOS 官方软件源，这里使用镜像
     nixpkgs.url = "tarball+https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz";
 
-    # 个人 flake 软件合集（celemod 等）
-    LosFlake.url = "github:LoTyenyee/LosFlake";
+    # 个人 flake 软件合集（本地路径：未 push 的 LosFlake 提交直接生效，方便追新试用；
+    # 如需锁定远程版本，push 后改回 "github:LoTyenyee/LosFlake" 即可）
+    LosFlake.url = "path:/home/qings/Projects/LosFlake";
     # 复用系统 nixpkgs，避免二次拉取与 GitHub API 限流
     LosFlake.inputs.nixpkgs.follows = "nixpkgs";
 

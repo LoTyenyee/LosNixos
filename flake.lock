@@ -7,17 +7,14 @@
         ]
       },
       "locked": {
-        "lastModified": 1797085778,
-        "narHash": "sha256-VbtPEriqvCoK1uBWtjy41urA6HmGMMlN+O7Jet2j0Qg=",
-        "owner": "LoTyenyee",
-        "repo": "LosFlake",
-        "rev": "bbd0facfcd678c5f1dbca52494cb49ee15350150",
-        "type": "github"
+        "lastModified": 1797148277,
+        "narHash": "sha256-sgYn6tJRUX80ZcSotrWEe5InFkdU+YUfrK8kHvfAFW0=",
+        "path": "/home/qings/Projects/LosFlake",
+        "type": "path"
       },
       "original": {
-        "owner": "LoTyenyee",
-        "repo": "LosFlake",
-        "type": "github"
+        "path": "/home/qings/Projects/LosFlake",
+        "type": "path"
       }
     },
     "magpie": {
