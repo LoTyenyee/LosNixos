@@ -4,6 +4,12 @@
 
 {
   security.polkit.enable = true;
+  # 新版 nixpkgs 默认不再生成 setuid 的 pkexec（/run/wrappers/bin/pkexec）。
+  # GUI.for.SingBox 的「授予特权」按钮靠 `pkexec setcap ...` 给核心加
+  # cap_net_admin,cap_net_raw（TUN 模式必需），没有该 wrapper 时 pkexec 以
+  # “pkexec must be setuid root” 静默失败。注意：这会让全系统多一个 setuid
+  # root 的通用提权入口（polkit 默认仍要求 wheel 认证）。
+  security.polkit.enablePkexecWrapper = true;
   services.flatpak.enable = true;
 
   # ---------- 无障碍（AT-SPI2）----------
