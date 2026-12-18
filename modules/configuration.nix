@@ -20,6 +20,7 @@
 
     # ---------- 桌面环境 ----------
     ./desktop/hyprland.nix
+    ./desktop/user-autostart.nix
     ./desktop/display-manager.nix
     ./desktop/base-services.nix
     ./desktop/sunshine.nix

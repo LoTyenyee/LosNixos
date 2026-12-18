@@ -108,13 +108,13 @@ in
     qq
     telegram-desktop
     wechat
-    wpsoffice-cn
+    # wpsoffice-cn
     libreoffice
     obsidian
-    /* zotero */
+    # zotero
     kdePackages.okular
     feishu
-
+    clash-nyanpasu
     # ---------- Sing-box 客户端包装 ----------
     (gui-for-singbox.overrideAttrs (old: {
       nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ makeWrapper ];

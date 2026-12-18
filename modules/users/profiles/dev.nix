@@ -90,6 +90,16 @@ in
     # 编辑器
     vscode.fhs
 
+    # 排版与文档
+    typst
+
+    # LaTeX：TeX Live Medium（~1GB 下载）+ 中文支持（ctex / xeCJK / fandol 字体）
+    (texliveMedium.withPackages (ps: with ps; [
+      ctex
+      xecjk
+      fandol
+    ]))
+
     # AI Agents
     lmstudio
     # cc-switch
