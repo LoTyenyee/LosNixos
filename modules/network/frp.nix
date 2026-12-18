@@ -7,7 +7,7 @@
 
 {
   services.frp.instances.frpc = {
-    enable = true;
+    enable = false;  # 暂时停用，配置保留；重新启用时改回 true 并运行 nixos-rebuild switch
     role = "client";
 
     # systemd 以 root 读入后再降权，避免 token 出现在世界可读的 nix store 里
