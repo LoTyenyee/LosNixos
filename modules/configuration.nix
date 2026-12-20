@@ -6,6 +6,7 @@
   imports = [
     # ---------- 系统核心 ----------
     ./core/nix.nix
+    ./core/fetchurl-aria2.nix
     ./core/boot.nix
     ./core/locale.nix
     ./core/maintenance.nix
@@ -34,6 +35,7 @@
 
     # ---------- 虚拟化与容器 ----------
     ./virtualization/podman.nix
+    ./virtualization/distrobox.nix
     ./virtualization/waydroid.nix
     ./virtualization/containers.nix
 

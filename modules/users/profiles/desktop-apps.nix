@@ -54,7 +54,7 @@ in
     dotnet-runtime
     kdePackages.ark
     ouch
-    peazip
+    pkgs.unstable.peazip      # 追新：11.5.x
     _7zip-zstd-rar
     unrar
     hyprpolkitagent
@@ -102,11 +102,12 @@ in
     swayimg
     openlist
     scrcpy
-    go-musicfox
+    pkgs.unstable.go-musicfox  # 追新：5.3.x
 
     # ---------- 社交通讯与日常办公 ----------
-    qq
-    telegram-desktop
+    # 追新包（pkgs.unstable.*）由 flake.nix 的 nixpkgs-unstable 输入提供
+    pkgs.unstable.qq
+    pkgs.unstable.telegram-desktop
     wechat
     # wpsoffice-cn
     libreoffice
@@ -114,7 +115,6 @@ in
     # zotero
     kdePackages.okular
     feishu
-    clash-nyanpasu
     # ---------- Sing-box 客户端包装 ----------
     (gui-for-singbox.overrideAttrs (old: {
       nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ makeWrapper ];
@@ -132,7 +132,7 @@ in
     # 白名单（src/shared/aria2Options.json）不含 ca-certificate。
     # 故用 wrapper 给引擎追加命令行参数（命令行优先级高于 conf，免疫重写）。
     # 待 nixpkgs/rayburst 上游修复后可整体删除本 override。
-    (rayburst.overrideAttrs (old: {
+    (pkgs.unstable.rayburst.overrideAttrs (old: {
       nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ makeWrapper ];
       postFixup = (old.postFixup or "") + ''
         wrapProgram $out/bin/aria2-next \
@@ -140,4 +140,23 @@ in
       '';
     }))
   ];
+
+  # ---------- 默认终端（修复 Nemo 的“在终端中打开”）----------
+  # Nemo 打开终端时读取 org.cinnamon.desktop.default-applications.terminal 的 exec，
+  # 该 schema 默认值是 gnome-terminal，本机只装了 kitty，所以命令式 dconf write 只是临时方案。
+  # 这里用 NixOS 的 dconf 声明式数据库把它固定为 kitty，并锁定该键避免用户级 dconf 覆盖。
+  # 以后换终端只需改这里的 exec（并重建系统）；若希望允许用户自己覆盖，可删掉 locks。
+  programs.dconf = {
+    enable = true;
+    profiles.user.databases = [
+      {
+        settings = {
+          "org/cinnamon/desktop/applications/terminal" = {
+            exec = "kitty";
+          };
+        };
+        locks = [ "/org/cinnamon/desktop/applications/terminal/exec" ];
+      }
+    ];
+  };
 }

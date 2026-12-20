@@ -26,7 +26,6 @@ in
     steam-run
     protonup-rs
     bottles
-    olympus
     osu-lazer
     prismlauncher
 

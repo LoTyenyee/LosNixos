@@ -71,13 +71,13 @@ in
 
     # Python 生态
     python3
-    pixi
-    uv
+    pkgs.unstable.pixi     # 追新：0.86.x
+    pkgs.unstable.uv       # 追新：0.13.13
 
     # Rust 生态
     rustc
     cargo
-    rust-analyzer
+    pkgs.unstable.rust-analyzer  # 追新：每周滚动快照
     clippy
     rustfmt
 
@@ -100,13 +100,13 @@ in
       fandol
     ]))
 
-    # AI Agents
+    # AI Agents（追新主力：这几个更新最频繁，见 flake.nix 的 nixpkgs-unstable）
     lmstudio
     # cc-switch
-    codex
-    claude-code
-    antigravity-cli
-    pi-coding-agent
+    pkgs.unstable.codex
+    pkgs.unstable.claude-code
+    pkgs.unstable.antigravity-cli
+    pkgs.unstable.pi-coding-agent
     magpie # 官方 flake (yetone/magpie-releases): 统一各 AI 订阅给各 Agent
     alma # LosFlake: AI 助手桌面应用（经模块 let 取自 inputs.LosFlake）
   ];

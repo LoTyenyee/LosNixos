@@ -43,7 +43,7 @@ in
     # 规避：让 webview 退回软件渲染，预览仍然正常显示。
     # 待 WebKitGTK / GTK3 / NVIDIA egl-wayland 上游修复后，删除本 override、
     # 直接写回 `kicad` 即可。
-    (kicad.overrideAttrs (old: {
+    (pkgs.unstable.kicad.overrideAttrs (old: {
       nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ makeWrapper ];
       postInstall = (old.postInstall or "") + ''
         for prog in kicad pcbnew eeschema gerbview pcb_calculator pl_editor; do
@@ -71,7 +71,7 @@ in
     sigrok-firmware-fx2lafw
     rpi-imager
     
-    # 仿真
-    mujoco
+    # 仿真（追新：4.1.x）
+    pkgs.unstable.mujoco
   ];
 }
