@@ -522,7 +522,8 @@ in
     # ---------- 代理与 Sing-box 相关端口放行 ----------
     # 20122 保留放行：mihomo 上游和 Podman 容器（host.containers.internal:20122）
     # 都直接连 sing-box；网关入口/控制口只监听 loopback，无需开墙。
-    networking.firewall.allowedTCPPorts = [ cfg.upstreamPort ];
+    # 56789 放行：GUI.for.SingBox 监听在 *:56789，需对外网/局域网访问时使用。
+    networking.firewall.allowedTCPPorts = [ cfg.upstreamPort 56789 ];
     networking.firewall.allowedUDPPorts = [ cfg.upstreamPort ];
   };
 }
