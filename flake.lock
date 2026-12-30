@@ -7,7 +7,7 @@
         ]
       },
       "locked": {
-        "lastModified": 1798095654,
+        "lastModified": 1798631270,
         "narHash": "sha256-lq1IyOL8FZq4RgTkGWMgeG9DAd5AnBGUEf7KDVjG8os=",
         "path": "/home/qings/Projects/LosFlake",
         "type": "path"
@@ -24,11 +24,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798095532,
-        "narHash": "sha256-y2MTvDbBNmnbFZmJkNTtvT+4NtH/iCyFrtx8XNw6QQs=",
+        "lastModified": 1798630270,
+        "narHash": "sha256-nSBUk/NvWn1d5GkU7w0csxGBTE9DfqzpQ148EhA8d1U=",
         "owner": "yetone",
         "repo": "magpie-releases",
-        "rev": "92d915213224f6cef65b6f070b70104b009ceb8d",
+        "rev": "99eb19cd0bcde6b5dc967ef5ec4c3c8b8cc036f0",
         "type": "github"
       },
       "original": {
@@ -40,7 +40,7 @@
     "nixpkgs": {
       "locked": {
         "lastModified": 315532800,
-        "narHash": "sha256-KIei5/P2qnEPGGAy4bjNXmIv9kI39Ew7CAYHNIibMdo=",
+        "narHash": "sha256-Do8MwjGn8/5XFT3a3Co7Oea+8pkQfCA1z5Cq3mIiYec=",
         "type": "tarball",
         "url": "https://mirrors.cernet.edu.cn/nix-channels/nixos-26.11/nixexprs.tar.xz"
       },
@@ -52,7 +52,7 @@
     "nixpkgs-unstable": {
       "locked": {
         "lastModified": 315532800,
-        "narHash": "sha256-ejmD5mC0S2N2E7mJDaY4AW9CZSJ1CThjysHPc/swVrg=",
+        "narHash": "sha256-R8a1KR9nCLLKNBob20JM3KihzL5r6rT0UgBOqxfIKhw=",
         "type": "tarball",
         "url": "https://mirrors.cernet.edu.cn/nix-channels/nixos-unstable/nixexprs.tar.xz"
       },
