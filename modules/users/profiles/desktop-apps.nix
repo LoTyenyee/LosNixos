@@ -30,6 +30,20 @@ let
     '';
   };
 
+  # ---------- 带 NVENC 库路径的 OBS ----------
+  # obs-nvenc.so 会启动辅助进程 obs-nvenc-test 自检 NVENC，该辅助二进制自身没有
+  # /run/opengl-driver/lib 的 RUNPATH，dlopen("libnvidia-encode.so.1") 失败后 OBS
+  # 就会禁用 NVENC，只剩软件 x264。这里给 OBS 启动器补上库路径，子进程会自动继承；
+  # 只影响 OBS，不把 NVIDIA 库目录塞进全局 LD_LIBRARY_PATH。
+  obs-studio-nvenc = pkgs.symlinkJoin {
+    name = "obs-studio-nvenc";
+    paths = [ pkgs.obs-studio ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/obs --prefix LD_LIBRARY_PATH : /run/opengl-driver/lib
+    '';
+  };
+
   # WebKitGTK 运行期需要的 GSettings schema 与 GStreamer 插件目录。
   # go-musicfox 通过 purego 动态加载 WebKitGTK，不会经过 wrapGAppsHook，
   # 这些路径需要由 wrapper 手动补上：
@@ -77,7 +91,7 @@ in
     unrar
     hyprpolkitagent
     hyprpaper
-    obs-studio
+    obs-studio-nvenc
     hyprshot
     # 截图/输入后端：供 computer-use-linux 等外部工具在 PATH 上调用
     grim      # Wayland 截图（wlr-screencopy；hyprshot 内部也用它）
@@ -114,6 +128,7 @@ in
     htop
 
     # ---------- 浏览器与视听 ----------
+    kdePackages.kdenlive
     # 需要原版（不带 flag）对比测试时，把 google-chrome-vaapi 换成 google-chrome 即可
     google-chrome-vaapi
     firefox
