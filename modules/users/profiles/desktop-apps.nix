@@ -29,6 +29,24 @@ let
       done
     '';
   };
+
+  # WebKitGTK 运行期需要的 GSettings schema 与 GStreamer 插件目录。
+  # go-musicfox 通过 purego 动态加载 WebKitGTK，不会经过 wrapGAppsHook，
+  # 这些路径需要由 wrapper 手动补上：
+  # - 缺 GSettings schema 时 GTK/WebKit 设置初始化异常，登录页只显示白底，内容几乎不可见；
+  # - 缺 GStreamer 插件时 WebKit 媒体后端会刷 appsink/appsrc/autoaudiosink 找不到的错误。
+  webkitGsettingsDataDirs = pkgs.lib.concatStringsSep ":" [
+    "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
+    "${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}"
+  ];
+  webkitGstPluginPath = pkgs.lib.makeSearchPathOutput "lib" "lib/gstreamer-1.0" (
+    with pkgs.gst_all_1; [
+      gstreamer
+      gst-plugins-base
+      gst-plugins-good
+      gst-libav
+    ]
+  );
 in
 {
   environment.systemPackages = with pkgs; [
@@ -59,6 +77,7 @@ in
     unrar
     hyprpolkitagent
     hyprpaper
+    obs-studio
     hyprshot
     # 截图/输入后端：供 computer-use-linux 等外部工具在 PATH 上调用
     grim      # Wayland 截图（wlr-screencopy；hyprshot 内部也用它）
@@ -102,11 +121,34 @@ in
     swayimg
     openlist
     scrcpy
-    pkgs.unstable.go-musicfox  # 追新：5.3.x
+    # ---------- musicfox 网页登录（WebKitGTK HTTPS）----------
+    # go-musicfox 的网页登录会动态 dlopen WebKitGTK；WebKit 的 HTTPS 依赖
+    # glib-networking 提供的 GIO TLS 模块（libgiognutls.so）。交互式终端里的
+    # GIO_EXTRA_MODULES 默认只有 gvfs/dconf，不含 glib-networking，登录页因此报
+    # "TLS support is not available"。用 wrapper 把 glib-networking 的模块目录
+    # 前置进 GIO_EXTRA_MODULES；同时补上 GSettings schema 与 GStreamer 插件目录，
+    # 避免 HTTPS 通了之后登录页又因 GTK/WebKit 设置初始化异常而白屏
+    # （追新：5.3.x）。
+    (pkgs.unstable.go-musicfox.overrideAttrs (old: {
+      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.makeWrapper ];
+      postFixup = (old.postFixup or "") + ''
+        wrapProgram $out/bin/musicfox \
+          --prefix GIO_EXTRA_MODULES : "${pkgs.glib-networking}/lib/gio/modules" \
+          --prefix XDG_DATA_DIRS : "${webkitGsettingsDataDirs}" \
+          --prefix GST_PLUGIN_SYSTEM_PATH_1_0 : "${webkitGstPluginPath}" \
+          --prefix GST_PLUGIN_SYSTEM_PATH : "${webkitGstPluginPath}"
+      '';
+    }))
 
     # ---------- 社交通讯与日常办公 ----------
     # 追新包（pkgs.unstable.*）由 flake.nix 的 nixpkgs-unstable 输入提供
-    pkgs.unstable.qq
+
+    # QQ 的 avsdk/librtmp.so 需要 libhogweed.so.6 / libnettle.so.8，但 unstable
+    # 当前 nettle 4.0 只提供 .so.7 / .so.9，autoPatchelf 找不到对应 soname。
+    # 补入主 nixpkgs 的 nettle 3.10.2 作为 buildInput，让 autoPatchelf 能定位。
+    (pkgs.unstable.qq.overrideAttrs (old: {
+      buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.nettle ];
+    }))
     pkgs.unstable.telegram-desktop
     wechat
     # wpsoffice-cn

@@ -16,6 +16,9 @@
   i18n.supportedLocales = [
     "zh_TW.UTF-8/UTF-8"
     "en_US.UTF-8/UTF-8"
+    # KiCad 切简体中文（wxLocale Init zh_CN）需要系统里有 zh_CN.UTF-8，
+    # 否则会报 “This language is not supported by the operating system.”
+    "zh_CN.UTF-8/UTF-8"
   ];
 
   i18n.extraLocaleSettings = {
