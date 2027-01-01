@@ -65,6 +65,7 @@ in
 {
   environment.systemPackages = with pkgs; [
     # ---------- 系统与桌面小工具 ----------
+    nixos-anywhere
     dig
     mtr
     glib
